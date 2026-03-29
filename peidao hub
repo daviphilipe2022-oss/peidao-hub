@@ -1,0 +1,187 @@
+if game.CoreGui:FindFirstChild("PeidaoHub") then
+    game.CoreGui.PeidaoHub:Destroy()
+end
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "PeidaoHub"
+ScreenGui.Parent = game.CoreGui
+
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0, 280, 0, 180)
+Frame.Position = UDim2.new(0.4, 0, 0.3, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Frame.BorderSizePixel = 0
+
+local UICorner = Instance.new("UICorner", Frame)
+UICorner.CornerRadius = UDim.new(0, 10)
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "💨 PEIDÃO HUB PREMIUM"
+Title.TextColor3 = Color3.fromRGB(255, 60, 60)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+
+local Line = Instance.new("Frame")
+Line.Parent = Frame
+Line.Size = UDim2.new(1, -20, 0, 2)
+Line.Position = UDim2.new(0, 10, 0, 40)
+Line.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+Line.BorderSizePixel = 0
+
+local Toggle = Instance.new("TextButton")
+Toggle.Parent = Frame
+Toggle.Size = UDim2.new(0.8, 0, 0, 35)
+Toggle.Position = UDim2.new(0.1, 0, 0.35, 0)
+Toggle.Text = "ATIVAR BOOST"
+Toggle.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+Toggle.TextColor3 = Color3.new(1,1,1)
+Toggle.Font = Enum.Font.GothamBold
+Toggle.TextSize = 14
+
+Instance.new("UICorner", Toggle)
+
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Parent = Frame
+SpeedLabel.Size = UDim2.new(1, 0, 0, 25)
+SpeedLabel.Position = UDim2.new(0, 0, 0.6, 0)
+SpeedLabel.Text = "Velocidade: 30"
+SpeedLabel.TextColor3 = Color3.new(1,1,1)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Font = Enum.Font.Gotham
+SpeedLabel.TextSize = 14
+
+local Plus = Instance.new("TextButton")
+Plus.Parent = Frame
+Plus.Size = UDim2.new(0.35, 0, 0, 30)
+Plus.Position = UDim2.new(0.1, 0, 0.75, 0)
+Plus.Text = "+"
+Plus.BackgroundColor3 = Color3.fromRGB(0, 60, 0)
+Plus.TextColor3 = Color3.new(1,1,1)
+Plus.Font = Enum.Font.GothamBold
+
+Instance.new("UICorner", Plus)
+
+local Minus = Instance.new("TextButton")
+Minus.Parent = Frame
+Minus.Size = UDim2.new(0.35, 0, 0, 30)
+Minus.Position = UDim2.new(0.55, 0, 0, 0.75)
+Minus.Text = "-"
+Minus.BackgroundColor3 = Color3.fromRGB(60, 0, 0)
+Minus.TextColor3 = Color3.new(1,1,1)
+Minus.Font = Enum.Font.GothamBold
+
+Instance.new("UICorner", Minus)
+
+local ativo = false
+local speed = 30
+
+Toggle.MouseButton1Click:Connect(function()
+    ativo = not ativo
+    if ativo then
+        Toggle.Text = "DESATIVAR BOOST"
+        Toggle.BackgroundColor3 = Color3.fromRGB(80, 0, 0)
+    else
+        Toggle.Text = "ATIVAR BOOST"
+        Toggle.BackgroundColor3 = Color3.fromRGB(40, 0, 0)
+    end
+end)
+
+Plus.MouseButton1Click:Connect(function()
+    speed = speed + 5
+    SpeedLabel.Text = "Velocidade: "..speed
+end)
+
+Minus.MouseButton1Click:Connect(function()
+    speed = math.max(10, speed - 5)
+    SpeedLabel.Text = "Velocidade: "..speed
+end)
+
+task.spawn(function()
+    while task.wait() do
+        if ativo then
+            local char = player.Character
+            if char and char:FindFirstChild("Humanoid") then
+                char.Humanoid.WalkSpeed = speed
+            end
+        end
+    end
+end)
+
+local UIS = game:GetService("UserInputService")
+local dragging, dragInput, dragStart, startPos
+
+Frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Frame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+local infJump = false
+
+local JumpButton = Instance.new("TextButton")
+JumpButton.Parent = Frame
+JumpButton.Size = UDim2.new(0.8, 0, 0, 30)
+JumpButton.Position = UDim2.new(0.1, 0, 0.55, 0)
+JumpButton.Text = "INFINITE JUMP: OFF"
+JumpButton.BackgroundColor3 = Color3.fromRGB(40, 40, 0)
+JumpButton.TextColor3 = Color3.new(1,1,1)
+JumpButton.Font = Enum.Font.GothamBold
+JumpButton.TextSize = 13
+
+Instance.new("UICorner", JumpButton)
+
+JumpButton.MouseButton1Click:Connect(function()
+    infJump = not infJump
+    if infJump then
+        JumpButton.Text = "INFINITE JUMP: ON"
+        JumpButton.BackgroundColor3 = Color3.fromRGB(80, 80, 0)
+    else
+        JumpButton.Text = "INFINITE JUMP: OFF"
+        JumpButton.BackgroundColor3 = Color3.fromRGB(40, 40, 0)
+    end
+end)
+
+UIS.JumpRequest:Connect(function()
+    if infJump then
+        local char = player.Character
+        if char and char:FindFirstChildOfClass("Humanoid") then
+            char:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end
+end)
+
+
+
